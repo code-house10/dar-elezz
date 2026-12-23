@@ -4,18 +4,21 @@
   var dl = window.dataLayer = window.dataLayer || [];
   var dock = document.querySelector('.lp-dock');
   var bubble = document.getElementById('lpBubble');
-  var store = { get: function () { try { return sessionStorage.getItem('lpBubble'); } catch (e) { return null; } }, set: function () { try { sessionStorage.setItem('lpBubble', '1'); } catch (e) {} } };
 
   // تبديل الجملة أعلى رقم الهاتف
-  var lines = document.querySelectorAll('.lp-rot em'), i = 0;
-  setInterval(function () { lines[i].classList.remove('on'); i = (i + 1) % lines.length; lines[i].classList.add('on'); }, 2600);
+  document.querySelectorAll('.lp-rot').forEach(function (rot, n) {
+    var lines = rot.querySelectorAll('em'), i = 0;
+    setTimeout(function () {
+      setInterval(function () { lines[i].classList.remove('on'); i = (i + 1) % lines.length; lines[i].classList.add('on'); }, 2600);
+    }, n * 1300);
+  });
 
-  // فقاعة تظهر مرة واحدة في الجلسة
-  if (!store.get()) {
-    setTimeout(function () { bubble.classList.add('show'); store.set(); }, 6000);
-    setTimeout(function () { bubble.classList.remove('show'); }, 15000);
-  }
-  bubble.querySelector('.lp-bubble-x').addEventListener('click', function () { bubble.classList.remove('show'); store.set(); });
+  // إشعار المنطقة فوق زر الاتصال: يظهر في كل صفحة، ويعود مرة واحدة إذا لم يغلقه الزائر
+  var closed = false;
+  var show = function () { if (!closed) { bubble.classList.add('show'); setTimeout(function () { bubble.classList.remove('show'); }, 12000); } };
+  setTimeout(show, 1500);
+  setTimeout(show, 40000);
+  bubble.querySelector('.lp-bubble-x').addEventListener('click', function () { closed = true; bubble.classList.remove('show'); });
 
   document.querySelector('.lp-wa').addEventListener('click', function () { dl.push({ event: 'whatsapp_click', call_location: 'float' }); });
 
